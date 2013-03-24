@@ -13,7 +13,7 @@ You can wait for a task to complete without retrieving its value (and without cl
 It is also possible to create a task already containing a predefined value, using the `make_task()` function. In that case the task is already considered to have completed and no waiting is necessary.
 
 Example:
-```C++
+```c++
 // Create a task which runs asynchronously
 auto my_task = async::spawn([] {
     return 42;
@@ -48,7 +48,7 @@ Because `then()` returns a new task object linked to the continuation function, 
 As with `get()`, the task object is cleared once `then()` is called. Use a `shared_task<T>` to add multiple continuations to a task.
 
 Example:
-```C++
+```c++
 // Spawn a task
 auto t1 = async::spawn([] {
     return 42;
@@ -83,7 +83,7 @@ The `when_all()` function returns a task which contains the result of all the ta
 - If the set of tasks is given as a range or pair of iterators, the returned task is of type `async::task<std::vector<T>>` (for `void` tasks the type is `async::task<void>`) where `T` is the result type of the tasks in the range, which must be identical for all tasks.
 
 Example:
-```C++
+```c++
 // Using when_any to find task which finishes first
 async::task<char> tasks[] = {
     async::spawn([] {return 'A';}),
@@ -127,7 +127,7 @@ Exceptions thrown in a task function are rethrown when that task's `get()` funct
 
 `when_all()` will return an exception if any task throws. Note that this may cause the returned task to appear finished when other tasks have not yet finished.
 
-```C++
+```c++
 async::spawn([] {
     throw std::runtime_error("Some error");
 }).then([](int result) {
@@ -148,7 +148,7 @@ async::spawn([] {
 Async++ does not provide built-in cancellation support, instead it provides tools that allow you to specify *interruption points* where your task can be safely canceled. The `cancellation_token` class defines a simple boolean flag which indicates whether work should be canceled. You can then use the `interruption_point()` function with a cancellation token to throw a `task_canceled` exception if the token has been set.
 
 Example:
-```C++
+```c++
 // Create a token
 async::cancellation_token c;
 
@@ -175,7 +175,7 @@ t.get();
 Normal `task<T>` objects are single-use: once `get()` or `then()` are called, they become empty and any further operation on them is an error except assigning a new task to them (from `spawn()` or from another task object). In order to use a task multiple times, it is possible to convert it to a shared task by using the `share()` member function. This causes the original task to become empty, but returns a `shared_task<T>` which can have its result retrieved multiple times and multiple continuations added to it. It also becomes copyable and assignable, as opposed to the basic task class which is move-only. The downside of shared tasks is that using them involves extra overhead due to reference counting, and task results are copied instead of moved when using `get()` or `then()`.
 
 Example:
-```C++
+```c++
 // Parent task, note the use of .shared() to get a shared task
 auto t = async::spawn([] {
     std::cout << "Parent task" << std::endl;
@@ -199,7 +199,7 @@ Sometimes it is necessary for a task to wait for another task to complete before
 This problem can be solved using task unwraping: when a task function returns a task object, instead of setting its result to the task object, the inner task will "replace" the outer task. This means that the outer task will complete when the inner task finishes, and will acquire the result of the inner task.
 
 Example:
-```C++
+```c++
 // The outer task is task<int>, and its result is set when the inner task completes
 async::spawn([] {
     std::cout << "Outer task" << std::endl;
@@ -225,7 +225,7 @@ async::spawn([] {
 Sometimes it is necessary to wait for an external event to happen, or some combination of tasks to complete. Async++ allows you to define custom task objects, which can be set to any value or exception arbitrarily, by using the `event_task<T>` class. You can retrieve a task object associated with the event by calling the `get_task()` member function. The task can be set using the `set()` member function, or it can be set to an exception using the `cancel()` or `set_exception()` functions. All set functions return a bool to indicate whether the value was sucessfully set: they will return false if a value has already been set since an event can only be set once.
 
 Example:
-```C++
+```c++
 // Create an event
 async::event_task<int> e;
 
@@ -251,7 +251,7 @@ e.set(42);
 Sometimes maximum performance is necessary and not all of the features provided by Async++ are required. The `local_task<F>` class provides a non-copyable, non-movable task type which resides entirely on the stack. It requires no memory allocations but only support a restricted set of operations: it doesn't support continuations and composition, the only operations allowed on it are `get()`, `wait()` and `ready()`, and it has an implicit `wait()` in its destructor. Because it is non-movable, it must be captured directly from the return value of `local_spawn()` by rvalue-reference, as shown in the example.
 
 Example:
-```C++
+```c++
 auto&& t = async::local_spawn([] {
     std::cout << "Local task" << std::endl;
 });
@@ -267,7 +267,7 @@ While this scheduler is sufficient for the majority of workloads, sometimes more
 - `thread_scheduler()`: This scheduler will spawn a new thread to run tasks in.
 
 Example:
-```C++
+```c++
 // Spawn a task using a scheduler
 auto t = async::spawn(default_scheduler(), [] {
     std::cout << "Running in default scheduler!" << std::endl;
@@ -289,7 +289,7 @@ Note that while `default_scheduler()` will wait for all currently running tasks 
 It is possible to override the scheduler used when none is specified by setting the `LIBASYNC_DEFAULT_SCHEDULER` macro before including `<async++.h>`.
 
 Example:
-```C++
+```c++
 // Forward declare custom scheduler
 class my_scheduler_impl;
 my_scheduler_impl& my_scheduler();
@@ -311,7 +311,7 @@ auto t = async::spawn([] {
 You can also define your own task scheduler by creating a class which implements the `async::scheduler` interface, which consists of a single function: `schedule()`. You can use the example below as a template.
 
 Example:
-```C++
+```c++
 // Define custom scheduler
 class my_scheduler_impl: public async::scheduler {
 private:
