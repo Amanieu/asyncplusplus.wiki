@@ -185,32 +185,46 @@ Task scheduling
 ---------------
 
 ```c++
-class task_handle {
-    // Create a null task handle which does not contain a valid task
-    task_handle();
-
+class task_run_handle {
     // Task handles are movable but not copyable
-    task_handle(const task_handle&) = delete;
-    task_handle(task_handle&&);
-    task_handle& operator=(const task_handle&) = delete;
-    task_handle& operator=(task_handle&&);
-
-    // Checks whether the task handle is valid
-    explicit operator bool() const;
+    task_run_handle(const task_run_handle&) = delete;
+    task_run_handle(task_run_handle&&);
+    task_run_handle& operator=(const task_run_handle&) = delete;
+    task_run_handle& operator=(task_run_handle&&);
 
     // Executes the task and invalidates the handle
     void run();
+
+    // Same as before, but uses the given wait handler
+    void run_with_wait_handler(wait_handler handler)
 
     // Convert to and from void pointer
     void* to_void_ptr();
     static task_handle from_void_ptr(void*);
 };
 
-class scheduler {
-    virtual void schedule(task_handle t) = 0;
+class task_wait_handle {
+    // Non-copyable and non-movable
+    task_wait_handle(const task_wait_handle&) = delete;
+    task_wait_handle(task_wait_handle&&) = delete;
+    task_wait_handle& operator=(const task_wait_handle&) = delete;
+    task_wait_handle& operator=(task_wait_handle&&) = delete;
+
+    // Check if the task has finished
+    bool ready() const;
+
+    // Queue a function to be executed when the task has finished executing.
+    template<typename Func> void on_finish(Func&& func)
 };
 
-scheduler& default_scheduler();
+typedef void (*wait_handler)(task_wait_handle t);
+wait_handler set_thread_wait_handler(wait_handler w);
+
+class scheduler {
+    virtual void schedule(task_run_handle t) = 0;
+};
+
+scheduler& threadpool_scheduler();
 scheduler& inline_scheduler();
 scheduler& thread_scheduler();
 ```
