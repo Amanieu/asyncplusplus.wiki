@@ -262,14 +262,14 @@ auto&& t = async::local_spawn([] {
 By default Async++ uses a work-stealing scheduler with a thread pool of `LIBASYNC_NUM_THREADS` (environment variable) threads (or `std::thread::hardware_concurrency()` if not specified). The scheduler is initialized on first use, and is destroyed at program exit while ensuring that all currently running tasks finish executing before the program exits.
 
 While this scheduler is sufficient for the majority of workloads, sometimes more control is needed on the scheduling. Async++ allows you to provide a scheduler parameter to `spawn()`, `local_spawn()` and `then()` before the task function. Three schedulers are provided:
-- `default_scheduler()`: This scheduler will run tasks in a work stealing thread pool, and is the scheduler used by default.
+- `threadpool_scheduler()`: This scheduler will run tasks in a work stealing thread pool, and is the scheduler used by default.
 - `inline_scheduler()`: This scheduler will run tasks immediately in the current thread.
 - `thread_scheduler()`: This scheduler will spawn a new thread to run tasks in.
 
 Example:
 ```c++
 // Spawn a task using a scheduler
-auto t = async::spawn(default_scheduler(), [] {
+auto t = async::spawn(threadpool_scheduler(), [] {
     std::cout << "Running in default scheduler!" << std::endl;
 });
 
@@ -284,7 +284,7 @@ auto&& t2 = async::local_spawn(thread_scheduler(), [] {
 });
 ```
 
-Note that while `default_scheduler()` will wait for all currently running tasks to complete at program exit, `thread_scheduler()` does not. You should therefore always call `get()` or `wait()` on a task spawned in a separate thread.
+Note that while `threadpool_scheduler()` will wait for all currently running tasks to complete at program exit, `thread_scheduler()` does not. You should therefore always call `get()` or `wait()` on a task spawned in a separate thread.
 
 It is possible to override the scheduler used when none is specified by setting the `LIBASYNC_DEFAULT_SCHEDULER` macro before including `<async++.h>`.
 
@@ -328,7 +328,7 @@ public:
     // Function called to schedule a task. This must either guarantee the task
     // will be executed at some point in the future, or thrown an exception
     // and not execute the task.
-    virtual void schedule(async::task_handle t) override final
+    virtual void schedule(async::task_run_handle t) override final
     {
         // In this example we run the task directly inline, but other approaches
         // could include queuing the task for execution in a thread pool.
@@ -361,3 +361,5 @@ auto&& t2 = async::local_spawn(my_scheduler(), [] {
     std::cout << "Running a local task in custom scheduler!" << std::endl;
 });
 ```
+
+A complete example of a custom scheduler is available in `examples/gtk_scheduler.cpp`. It implements a scheduler which queues up tasks to run in the UI thread of a gtk application.
