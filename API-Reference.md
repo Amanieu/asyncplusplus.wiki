@@ -217,14 +217,66 @@ class task_wait_handle {
     template<typename Func> void on_finish(Func&& func)
 };
 
+// Set the wait handler for the current thread. This is used to allow a thread to do useful work while waiting for a task to complete.
 typedef void (*wait_handler)(task_wait_handle t);
 wait_handler set_thread_wait_handler(wait_handler w);
 
+// Scheduler interface, all schedulers derive from this
 class scheduler {
     virtual void schedule(task_run_handle t) = 0;
 };
 
+// Built-in scheduler implementations
 scheduler& threadpool_scheduler();
 scheduler& inline_scheduler();
 scheduler& thread_scheduler();
+```
+
+Parallel algorithms
+-------------------
+
+```c++
+// Range object representing 2 iterators
+class range<Iter> {
+    Iter begin() const;
+    Iter end() const;
+};
+
+// Create a range
+range<Iter> make_range(Iter begin, Iter end);
+
+// Integer range between 2 integers
+class int_range<T> {
+    class iterator;
+    iterator begin() const;
+    iterator end() const;
+};
+
+// Create an integer range
+int_range<T> irange(T begin, T end);
+
+// Partitioners which wrap a range and split it between threads. A partitioner is just a range with an additional split() function.
+<detail> static_partitioner(Range&& range);
+<detail> static_partitioner(Range&& range, size_t grain);
+<detail> auto_partitioner(Range&& range);
+
+// Convert a range to a partitioner. This is a utility function for implementing new parallel algorithms. If the argument is already a partitioner then a copy of it is returned.
+decltype(auto_partitioner(range)) to_partitioner(Range&& range);
+Partitioner to_partitioner(Partitioner&& partitioner);
+
+// Run a set of functions in parallel, optionally using a scheduler
+void parallel_invoke(Func&&... funcs);
+void parallel_invoke(scheduler& sched, Func&&... funcs);
+
+// Run a function over a range in parallel. The range parameter can also be a partitioner to explicitly control how jobs are distributed to threads.
+void parallel_for(Range&& range, const Func& func);
+void parallel_for(scheduler& sched, Range&& range, const Func& func);
+
+// Reduce a range in parallel. The range parameter can also be a partitioner to explicitly control how jobs are distributed to threads.
+Result parallel_reduce(Range&& range, const Result& initial, const ReduceFunc& reduce);
+Result parallel_reduce(scheduler& sched, Range&& range, const Result& initial, const ReduceFunc& reduce);
+
+// Apply a function to a range and reduce it. The range parameter can also be a partitioner to explicitly control how jobs are distributed to threads.
+Result parallel_map_reduce(Range&& range, const Result& initial, const MapFunc& map, const ReduceFunc& reduce);
+Result parallel_map_reduce(scheduler& sched, Range&& range, const Result& initial, const MapFunc& map, const ReduceFunc& reduce);
 ```
