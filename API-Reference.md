@@ -1,5 +1,3 @@
-NOTE: Work in progress
-
 task
 ----
 
