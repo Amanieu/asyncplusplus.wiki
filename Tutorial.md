@@ -271,6 +271,8 @@ Additionally, two scheduler classes are available for you to make your own sched
 - `fifo_scheduler`: This scheduler holds tasks in a FIFO queue until a thread executes a task from the queue. A thread can execute one task by calling `try_run_one_task()` or run all tasks in the queue by calling `run_all_tasks()`,
 - `threadpool_scheduler`: This scheduler runs tasks in a work-stealing thread pool. The number of threads in the pool is given as an argument to the constructor. The threads are destroyed when the thread pool is destroyed, but tasks submitted to the pool after the destructor started are not guaranteed to be executed.
 
+It is also possible to create entirely custom schedulers, as described in [[Custom schedulers]].
+
 Example:
 ```c++
 // Spawn a task in a new thread
