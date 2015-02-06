@@ -31,6 +31,7 @@ LIBASYNC_STATIC                   | Define this macro if you are linking against
 LIBASYNC_NO_EXCEPTIONS            | Define this macro if you want to disable exception support in Async++. When exceptions are disabled, any operation that would normally cause an exception to be thrown will instead call `std::abort`. This option is automatically enabled when compiling with exceptions disabled (`-fno-exceptions` on GCC and defining `_HAS_EXCEPTIONS=0` on MSVC). Note that a library compiled with exceptions enabled can be used without problems even if your application is compiled with exceptions disabled.
 LIBASYNC_NO_CMPXCHG16BG           | This macro must be defined if you compiled the library without the USE_AMD64_CMPXCHG16B option because it changes the library ABI.
 LIBASYNC_CUSTOM_DEFAULT_SCHEDULER | Define this macro if you want to override Async++'s default scheduler. This will leave the `async::default_scheduler` function undefined. You must provide a forward declaration for this function before including `async++.h`.
+NDEBUG                            | Define this macro to remove validity checks from some functions. For example `task::get()` will check that the task object is valid and throw a `std::logic_error` exception if it is not. With NDEBUG, this would probably result in a crash instead.
 
 You can control the number of threads spawned in the default scheduler by setting the `LIBASYNC_NUM_THREADS` environment variable. If this variable is not set then the number of core/hardware threads on the system is used instead.
 
