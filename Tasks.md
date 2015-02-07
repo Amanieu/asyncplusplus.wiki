@@ -163,7 +163,7 @@ auto t = async::spawn([&c] { // Capture a reference to the token
 c.cancel();
 
 // Because the task and c.cancel() are executed concurrently, the token may
-// or may not be canceled by the time the task reaches the interruption point.
+// or may not be canceled by the time the task reaches an interruption point.
 // So depending on which comes first, this may throw async::task_canceled.
 t.get();
 ```
