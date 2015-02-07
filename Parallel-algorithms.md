@@ -36,7 +36,8 @@ Example:
 int r = async::parallel_reduce({1, 2, 3, 4}, 0, [](int x, int y) {
     return x + y;
 });
-std::cout << "The sum of {1, 2, 3, 4} is " << r << std::endl;
+std::cout << "The sum of {1, 2, 3, 4} is " << r
+          << std::endl;
 int r = async::parallel_map_reduce({1, 2, 3, 4}, 0, [](int x) {
     return x * 2;
 }, [](int x, int y) {
@@ -60,7 +61,8 @@ std::cout << std::endl;
 
 int* numbers = get_numbers();
 size_t num_numbers = get_num_numbers();
-async::parallel_for(async::make_range(numbers, numbers + num_numbers), [](int x) {
+async::parallel_for(async::make_range(numbers, numbers + num_numbers),
+                    [](int x) {
     std::cout << x;
 });
 std::cout << std::endl;
@@ -79,7 +81,8 @@ Async++ provides two partitioner implementations:
 Example:
 ```c++
 // Split the range into chunks of 8 elements or less
-async::parallel_for(static_partitioner(async::irange(0, 1024), 8), [](int x) {
+async::parallel_for(static_partitioner(async::irange(0, 1024), 8),
+                    [](int x) {
         std::cout << x;
 });
 std::cout << std::endl;
