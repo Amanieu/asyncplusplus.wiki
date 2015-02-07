@@ -15,17 +15,19 @@ class task<Result> {
     task& operator=(const task&) = delete;
     task& operator=(task&&);
 
-    // Destroys the task object. Does not wait for the task to finish.
+    // Destroy the task object. This detaches the task and does not wait for
+    // it to finish.
     ~task();
 
-    // Returns true if this task object contains a reference to a valid task.
-    // If this is not the case then all other functions throw std::invalid_argument.
+    // Returns true if this task object contains a reference to a valid
+    // task. If this is not the case then all other functions throw a
+    // std::invalid_argument exception.
     explicit operator bool() const;
 
-    // Waits for the task to complete and then retrieves the result of the task.
-    // If the task contains an exception then that exception is rethrown. The
-    // result is moved out of the task, and then the task is cleared (operator
-    // bool returns false).
+    // Waits for the task to complete and then retrieves the result of the
+    // task. If the task contains an exception then that exception is
+    // rethrown. The result is moved out of the task, and then the task is
+    // cleared (operator bool returns false).
     Result get();
 
     // Waits for the task to have finished executing
@@ -34,14 +36,26 @@ class task<Result> {
     // Returns whether the task has finished executing
     bool ready() const;
 
-    //
+    // Returns whether the task was canceled due to an exception
+    bool canceled() const;
+
+    // Returns the std::exception_ptr associated with this task if it
+    // was canceled by an exception. This calls wait() internally.
+    std::exception_ptr get_exception() const;
+
+    // Register a continuation function to be run after this task and
     task<T> then(Func f); // T = result type of f
     task<T> then(scheduler& sched, Func f); // T = result type of f
 
-    //
+    // Turn this task object into a shared_task<T>. This will
+    // invalidate the current task object.
     shared_task<Result> share();
 };
 
+// shared_task<T> is almost identical to task<T>, except:
+// - shared_task<T> is copyable, copies all refer to the same task
+// - shared_task<T> doesn't get invalidated on get() and then()
+// - get() returns a const reference to the result
 class shared_task<Result> {
     typedef Result result_type;
     shared_task();
@@ -56,6 +70,8 @@ class shared_task<Result> {
     const Result& get() const; // Otherwise
     void wait() const;
     bool ready() const;
+    bool canceled() const;
+    std::exception_ptr get_exception() const;
     task<T> then(Func f) const; // T = result type of f
     task<T> then(scheduler& sched, Func f) const; // T = result type of f
 };
@@ -64,9 +80,9 @@ class shared_task<Result> {
 task<T> make_task(T value);
 task<void> make_task();
 
-// Spawn a task to run the given function, optionally using the given scheduler
-// instead of the default. The default scheduler can be overriden by defining
-// the LIBASYNC_DEFAULT_SCHEDULER preprocessor macro.
+// Spawn a task to run the given function, optionally using the given
+// scheduler instead of the default. The default scheduler can be overriden
+// by defining the LIBASYNC_CUSTOM_DEFAULT_SCHEDULER preprocessor macro.
 task<T> spawn(Func f); // T = result type of f
 task<T> spawn(scheduler& sched, Func f); // T = result type of f
 ```
