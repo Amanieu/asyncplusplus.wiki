@@ -115,7 +115,7 @@ There is a single active wait handler per thread, which can be set using the `se
 Example:
 ```c++
 // Wait handler that disallows blocking on the UI thread. This means that
-// you must check that a task has completed with ready() before calling get().
+// you must check that a task has completed before calling get().
 void ui_wait_handler(async::task_wait_handle)
 {
 	std::cerr << "Error: Blocking wait in UI thread" << std::endl;
