@@ -13,13 +13,13 @@ Building and Installing
 -----------------------
 Instructions for compiling Async++ and using it in your code are available on the [[Building and Installing]] page.
 
-Tutorial
---------
-The [[Tutorial]] provides a step-by-step guide to all the features of Async++.
-
-API Reference
--------------
-The [[API Reference]] gives detailed descriptions of all the classes and functions available in Async++.
+Documentation
+------------
+The Async++ documentation is split into three parts:
+- [[Tasks]]: This describes task objects which are the core Async++. Reading this first is strongly recommended.
+- [[Parallel algorithms]]: This describes functions to run work on ranges in parallel.
+- [[Schedulers]]: This describes the low-level details of Async++ and how to customize it.
+- [[API Reference]]: This gives detailed descriptions of all the classes and functions available in Async++.
 
 Contact
 -------
