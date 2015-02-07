@@ -36,14 +36,14 @@ Example:
 int r = async::parallel_reduce({1, 2, 3, 4}, 0, [](int x, int y) {
     return x + y;
 });
-std::cout << "The sum of {1, 2, 3, 4} is " << r
-          << std::endl;
+std::cout << "The sum of {1, 2, 3, 4} is " << r << std::endl;
 int r = async::parallel_map_reduce({1, 2, 3, 4}, 0, [](int x) {
     return x * 2;
 }, [](int x, int y) {
     return x + y;
 });
-std::cout << "The sum of {1, 2, 3, 4} with each element doubled is " << r << std::endl;
+std::cout << "The sum of {1, 2, 3, 4} with each element doubled is " << r
+          << std::endl;
 ```
 
 ## Ranges
