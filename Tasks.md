@@ -1,5 +1,3 @@
-Before starting, make sure to read the [[Building and Installing]] page.
-
 ## Task objects
 
 Task objects are the central component of Async++. The `task<T>` class represents a value of type `T` which may or may not have been produced yet. `T` can be void, in which case the task simply acts as a signal to indicate whether an event has occured.
@@ -255,69 +253,5 @@ Example:
 ```c++
 auto&& t = async::local_spawn([] {
     std::cout << "Local task" << std::endl;
-});
-```
-
-## Task scheduling
-
-By default Async++ uses a work-stealing scheduler with a thread pool of `LIBASYNC_NUM_THREADS` (environment variable) threads (or the number of CPUs in the system if not specified). The scheduler is initialized on first use, and is destroyed at program exit while ensuring that all currently running tasks finish executing before the program exits.
-
-While this scheduler is sufficient for the majority of workloads, sometimes more control is needed on the scheduling. Async++ allows you to provide a scheduler parameter to `spawn()`, `local_spawn()` and `then()` before the task function. Several built-in schedulers are provided:
-- `default_scheduler()`: This scheduler will run tasks in a work stealing thread pool, and is the scheduler used by default.
-- `inline_scheduler()`: This scheduler will run tasks immediately in the current thread.
-- `thread_scheduler()`: This scheduler will spawn a new thread to run tasks in.
-
-Additionally, two scheduler classes are available for you to make your own schedulers:
-- `fifo_scheduler`: This scheduler holds tasks in a FIFO queue until a thread executes a task from the queue. A thread can execute one task by calling `try_run_one_task()` or run all tasks in the queue by calling `run_all_tasks()`,
-- `threadpool_scheduler`: This scheduler runs tasks in a work-stealing thread pool. The number of threads in the pool is given as an argument to the constructor. The threads are destroyed when the thread pool is destroyed, but tasks submitted to the pool after the destructor started are not guaranteed to be executed.
-
-It is also possible to create entirely custom schedulers, as described in [[Custom schedulers]].
-
-Example:
-```c++
-// Spawn a task in a new thread
-auto t = async::spawn(async::thread_scheduler(), [] {
-    std::cout << "Running in a separate thread!" << std::endl;
-});
-
-// Create a new thread pool with 10 threads
-async::threadpool_scheduler custom_pool(10);
-
-// Spawn a continuation in the thread pool
-t.then(custom_pool, [] {
-    std::cout << "Running a continuation in inline scheduler!" << std::endl;
-});
-
-// Create a FIFO scheduler
-async::fifo_scheduler fifo;
-
-// Queue a local_task in the FIFO
-auto&& t2 = async::local_spawn(fifo, [] {
-    std::cout << "Running a local task from the queue!" << std::endl;
-});
-
-// Execute all tasks queued in the FIFO in the current thread
-fifo.run_all_tasks();
-```
-
-It is possible to override the default scheduler used when none is specified by setting the `LIBASYNC_CUSTOM_DEFAULT_SCHEDULER` macro and re-defining the `async::default_scheduler()` function before including `<async++.h>`.
-
-Example:
-```c++
-// Forward declare custom scheduler
-class my_scheduler;
-
-// Override the default scheduler
-namespace async {
-my_scheduler& default_scheduler();
-}
-#define LIBASYNC_CUSTOM_DEFAULT_SCHEDULER
-
-// Include async++.h
-#include <async++.h>
-
-// This will use the custom scheduler
-auto t = async::spawn([] {
-    std::cout << "Running in custom scheduler!" << std::endl;
 });
 ```
