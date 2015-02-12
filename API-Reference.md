@@ -88,8 +88,7 @@ task<void> make_task();
 task<T> make_exception_task<T>(std::exception_ptr except);
 
 // Spawn a task to run the given function, optionally using the given
-// scheduler instead of the default. The default scheduler can be overriden
-// by defining the LIBASYNC_CUSTOM_DEFAULT_SCHEDULER preprocessor macro.
+// scheduler instead of the default.
 task<T> spawn(Func f); // T = result type of f
 task<T> spawn(Sched& sched, Func f); // T = result type of f
 ```
@@ -128,10 +127,8 @@ class local_task<Func> {
 };
 
 // Spawn a local task to run the given function, optionally using the given
-// scheduler instead of the default. The default scheduler can be overriden
-// by defining the LIBASYNC_CUSTOM_DEFAULT_SCHEDULER preprocessor macro.
-// Note that because local_task is non-movable, the result of this function
-// must be captured using auto&&.
+// scheduler instead of the default. Note that because local_task is
+// non-movable, the result of this function must be captured using auto&&.
 local_task<Func> local_spawn(Func f);
 local_task<Func> local_spawn(Sched& sched, Func f);
 ```
@@ -312,9 +309,15 @@ Schedulers
 ----------
 
 ```c++
-// Default scheduler which uses a thread pool. This can be overriden by
-// setting the LIBASYNC_CUSTOM_DEFAULT_SCHEDULER preprocessor macro.
+// Default scheduler used when a scheduler isn't explicitly specified.
+// This can be overriden by setting the LIBASYNC_CUSTOM_DEFAULT_SCHEDULER
+// preprocessor macro. By default this calls default_threadpool_scheduler()..
 <detail>& default_scheduler();
+
+// Built-in thread pool scheduler with a size that is configurable from the
+// LIBASYNC_NUM_THREADS environment variable. If that variable does not
+// exist then the number of CPUs in the system is used instead.
+threadpool_scheduler& default_threadpool_scheduler();
 
 // Scheduler that runs tasks inline in the calling thread
 <detail>& inline_scheduler();
