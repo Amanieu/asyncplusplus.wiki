@@ -3,7 +3,7 @@
 By default Async++ uses a work-stealing scheduler with a thread pool of `LIBASYNC_NUM_THREADS` (environment variable) threads (or the number of CPUs in the system if not specified). The scheduler is initialized on first use, and is destroyed at program exit while ensuring that all currently running tasks finish executing before the program exits.
 
 While this scheduler is sufficient for the majority of workloads, sometimes more control is needed on the scheduling. Async++ allows you to provide a scheduler parameter to `spawn()`, `local_spawn()` and `then()` before the task function. Several built-in schedulers are provided:
-- `default_threadpool_scheduler()`: This scheduler will run tasks in a work stealing thread pool.
+- `default_threadpool_scheduler()`: This scheduler will run tasks in a work stealing thread pool, and is the scheduler used by default when one isn't explicitly specified.
 - `inline_scheduler()`: This scheduler will run tasks immediately in the current thread.
 - `thread_scheduler()`: This scheduler will spawn a new thread to run tasks in.
 
