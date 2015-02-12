@@ -44,6 +44,9 @@ class task<Result> {
     std::exception_ptr get_exception() const;
 
     // Register a continuation function to be run after this task and
+    // invalidate the task object. The function can take a parameter
+    // of Result or task<Result>, and will be scheduled with the
+    // given scheduler.
     task<T> then(Func f); // T = result type of f
     task<T> then(Sched& sched, Func f); // T = result type of f
 
