@@ -363,6 +363,11 @@ class threadpool_scheduler {
     // Run a task on the thread pool
     void scheduler(task_run_handle t);
 };
+
+// Improved version of std::hardware_concurrency:
+// - It never returns 0, 1 is returned instead.
+// - It is guaranteed to remain constant for the duration of the program.
+std::size_t hardware_concurrency();
 ```
 
 Custom schedulers
