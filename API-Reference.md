@@ -81,6 +81,7 @@ class shared_task<Result> {
 
 // Create a task already containing the given value
 task<T> make_task(T value);
+task<T&> make_task(std::reference_wrapper<T> value);
 task<void> make_task();
 
 // Spawn a task to run the given function, optionally using the given
