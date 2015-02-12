@@ -8,7 +8,7 @@ The result of a task can be obtained using the `get()` member function, which wi
 
 You can wait for a task to complete without retrieving its value (and without clearing the task object) by calling the `wait()` member function. You can also poll whether the task has completed by calling the `ready()` member function, which doesn't block.
 
-It is also possible to create a task already containing a predefined value, using the `make_task()` function. In that case the task is already considered to have completed and no waiting is necessary.
+It is also possible to create a task already containing a predefined value, using the `make_task()` function. In that case the task is already considered to have completed and no waiting is necessary. Similarly, you can use `make_exception_task<T>()` to create a task initialized with an exception.
 
 Example:
 ```c++
