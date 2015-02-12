@@ -79,10 +79,13 @@ class shared_task<Result> {
     task<T> then(Sched& sched, Func f) const; // T = result type of f
 };
 
-// Create a task already containing the given value
+// Create a completed task containing a value
 task<T> make_task(T value);
 task<T&> make_task(std::reference_wrapper<T> value);
 task<void> make_task();
+
+// Create a canceled task containing an exception
+task<T> make_exception_task<T>(std::exception_ptr except);
 
 // Spawn a task to run the given function, optionally using the given
 // scheduler instead of the default. The default scheduler can be overriden
