@@ -324,6 +324,9 @@ threadpool_scheduler& default_threadpool_scheduler();
 // for threads to finish on shutdown.
 <detail>& thread_scheduler();
 
+// Scheduler that holds a list of tasks which can then be explicitly
+// executed by a thread. Both adding and running tasks are thread-safe
+// operations.
 class fifo_scheduler {
     fifo_scheduler();
 
@@ -347,6 +350,9 @@ class fifo_scheduler {
     void run_all_tasks();
 };
 
+// Scheduler that runs tasks in a work-stealing thread pool of the given
+// size. Note that destroying the thread pool before all tasks have
+// completed may result in some tasks not being executed.
 class threadpool_scheduler {
     // Create a new thread pool with the given number of threads.
     threadpool_scheduler(size_t num_threads);
@@ -375,6 +381,7 @@ Custom schedulers
 -----------------
 
 ```c++
+// Handle representing a task that needs to be run
 class task_run_handle {
     // Create an invalid handle
     task_run_handle();
@@ -401,6 +408,7 @@ class task_run_handle {
     static task_run_handle from_void_ptr(void*);
 };
 
+// Handle to represent a task that needs to be waited for
 class task_wait_handle {
     // Create an invalid handle
     task_wait_handle();
@@ -426,4 +434,8 @@ class task_wait_handle {
 // returns the previously defined wait handler.
 typedef void (*wait_handler)(task_wait_handle t);
 wait_handler set_thread_wait_handler(wait_handler w);
+
+// Exception thrown when a task_run_handle is destroyed without
+// having run its task.
+struct task_not_executed {};
 ```
