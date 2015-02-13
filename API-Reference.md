@@ -309,7 +309,7 @@ Schedulers
 ```c++
 // Default scheduler used when a scheduler isn't explicitly specified.
 // This can be overriden by setting the LIBASYNC_CUSTOM_DEFAULT_SCHEDULER
-// preprocessor macro. By default this calls default_threadpool_scheduler()..
+// preprocessor macro. By default this calls default_threadpool_scheduler().
 <detail>& default_scheduler();
 
 // Built-in thread pool scheduler with a size that is configurable from the
@@ -435,7 +435,7 @@ class task_wait_handle {
 typedef void (*wait_handler)(task_wait_handle t);
 wait_handler set_thread_wait_handler(wait_handler w);
 
-// Exception thrown when a task_run_handle is destroyed without
-// having run its task.
+// Exception thrown when a task_run_handle is destroyed without having
+// run its task.
 struct task_not_executed {};
 ```
