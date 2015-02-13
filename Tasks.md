@@ -74,11 +74,17 @@ async::spawn([] {
 
 ## Composition
 
-The `when_any()` function returns a task which contains the result of the first task of a set to complete. The returned task is of type `async::task<std::pair<size_t, T>>` (for `void` tasks the type is `async::task<size_t>`) where the first element of the pair is the index of the task which completed and the second element is the result of that task. The tasks can be passed directly as parameters or through a range of iterators, but they must all have the same result type.
+The `when_all()` function returns a task which finishes when all of the tasks in a set have completed. There are 2 forms of this function:
+- If the set of tasks is given directly as parameters, the returned task is of type `async::task<std::tuple<T...>>` where `T` is the task type that was given to the function (`task<U>` or `shared_task<U>`).
+- If the set of tasks is given as a range or pair of iterators, the returned task is of type `async::task<std::vector<T>>` where `T` is the type of the tasks in the range (`task<U>` or `shared_task<U>`). This type is identical for all tasks (by definition, since a range can only contain a single type).
 
-The `when_all()` function returns a task which contains the result of all the tasks in a set. There are 2 forms of this function:
-- If the set of tasks is given directly as parameters, the returned task is of type `async::task<std::tuple<T...>>` where `T` is the result types of the passed tasks (`void` types are replaced with `async::void_`).
-- If the set of tasks is given as a range or pair of iterators, the returned task is of type `async::task<std::vector<T>>` (for `void` tasks the type is `async::task<void>`) where `T` is the result type of the tasks in the range, which must be identical for all tasks.
+The `when_any()` function returns a task which finishes when at least one of the tasks in a set have completed. As with `when_all()`, there are 2 forms of this function:
+- If the set of tasks is given directly as parameters, the returned task is of type `async::task<async::when_any_result<std::tuple<T...>>>` where `T` is the task type that was given to the function (`task<U>` or `shared_task<U>`).
+- If the set of tasks is given as a range or pair of iterators, the returned task is of type `async::task<async::when_any_result<std::vector<T>>>` where `T` is the type of the tasks in the range (`task<U>` or `shared_task<U>`). This type is identical for all tasks (by definition, since a range can only contain a single type).
+
+The `when_any_result` struct contains two elements:
+- `index` which is the index of one of the tasks that has completed. It may not necessarily be the first task that has completed.
+- `tasks` which is a vector or tuple of all the task objects that were given as input.
 
 Example:
 ```c++
@@ -88,30 +94,22 @@ async::task<char> tasks[] = {
     async::spawn([] {return 'B';}),
     async::spawn([] {return 'C';})
 };
-async::when_any(tasks).then([](std::pair<size_t, char> result) {
-    std::cout << "Task " << result.first << " finished first with value "
-              << result.second << std::endl;
+async::when_any(tasks).then(
+[](async::when_any_result<std::vector<async::task<char>>> result) {
+    std::cout << "Task " << result.index << " finished with value "
+              << result.tasks[result.index].get() << std::endl;
 });
 
 // Using when_all to combine results of multiple tasks
 auto a = async::spawn([] {return std::string("Hello ");});
 auto b = async::spawn([] {return std::string("World!");});
-async::when_all(a, b).then([](std::tuple<std::string, std::string> result) {
-    std::cout << std::get<0>(result) << std::get<1>(result) << std::endl;
-});
-
-// Alternative way to use when_any with ranges
-async::task<std::string> tasks2[] = {
-    async::spawn([] {return std::string("Hello ");}),
-    async::spawn([] {return std::string("World!");})
-};
-async::when_all(tasks2).then([](std::vector<std::string> result) {
-    std::cout << result[0] << result[1] << std::endl;
+async::when_all(a, b).then(
+[](std::tuple<async::task<std::string>, async::task<std::string>> result) {
+    std::cout << std::get<0>(result).get() << std::get<1>(result).get() << std::endl;
 });
 
 // Output:
-// Task 0 finished first with value A
-// Hello World!
+// Task 0 finished with value A
 // Hello World!
 ```
 
