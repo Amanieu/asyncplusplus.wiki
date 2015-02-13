@@ -184,9 +184,12 @@ struct when_any_result<Result> {
 // completed. The result will contain the index a task that completed
 // and a list of all the tasks that were passed in. For the variadic
 // form, the tasks are allowed to have different types.
-task<when_any_result<std::tuple<task<T>/shared_task<T>...>>> when_any(task<T>/shared_task<T>... tasks);
-task<when_any_result<std::vector<task<T>/shared_task<T>>>> when_any(Iter begin, Iter end);
-task<when_any_result<std::vector<task<T>/shared_task<T>>>> when_any(Range tasks);
+task<when_any_result<std::tuple<task<T>/shared_task<T>...>>>
+when_any(task<T>/shared_task<T>... tasks);
+task<when_any_result<std::vector<task<T>/shared_task<T>>>>
+when_any(Iter begin, Iter end);
+task<when_any_result<std::vector<task<T>/shared_task<T>>>>
+when_any(Range tasks);
 
 // Return a task which is completed when all of the given tasks are
 // completed. The result will contain a list of all the tasks that
