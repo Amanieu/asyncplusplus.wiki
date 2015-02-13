@@ -171,32 +171,30 @@ when_all/when_any
 ------------
 
 ```c++
+// Result type returned by when_any
+struct when_any_result<Result> {
+    // Index of the task that completed first
+    std::size_t index;
+
+    // Vector or tuple of results
+    Result result;
+};
+
 // Return a task which is completed when any one of the given tasks is
-// completed. The task will give the index of the task that completed first
-// and the result of that task. All tasks must have the same result type.
-// Note: If T is void, the return value is task<size_t> instead.
-task<std::pair<size_t, T>> when_any(task<T>/shared_task<T>... tasks);
-task<std::pair<size_t, T>> when_any(Iter begin, Iter end);
-task<std::pair<size_t, T>> when_any(Range tasks);
+// completed. The result will contain the index a task that completed
+// and a list of all the tasks that were passed in. For the variadic
+// form, the tasks are allowed to have different types.
+task<when_any_result<std::tuple<task<T>/shared_task<T>...>>> when_any(task<T>/shared_task<T>... tasks);
+task<when_any_result<std::vector<task<T>/shared_task<T>>>> when_any(Iter begin, Iter end);
+task<when_any_result<std::vector<task<T>/shared_task<T>>>> when_any(Range tasks);
 
 // Return a task which is completed when all of the given tasks are
-// completed. The results of all tasks, which may have different types, is
-// returned in a tuple, in the same order as they were specified.
-// Note: The result tuple element will have type void_ for any void tasks.
-struct void_ {};
-task<std::tuple<T...>> when_all(task<T>/shared_task<T>... tasks);
-
-// Return a task which is completed when all of the given tasks are
-// completed. Unlike the variadic form, all tasks must have the same type.
-// The results of the tasks is returned in a vector, in the same order as
-// the original range of tasks.
-// Note: If T is void, the return value is task<void>
-task<std::vector<T>> when_all(Iter begin, Iter end);
-task<std::vector<T>> when_all(Range tasks);
-
-// General note: If any of the tasks throw an exception then the returned
-// task will propagate that exception, unless it is when_any and the result
-// has already been set by a task that finished earlier.
+// completed. The result will contain a list of all the tasks that
+// were passed in. For the variadic form, the tasks are allowed to
+// have different types.
+task<std::tuple<task<T>/shared_task<T>...>> when_all(task<T>/shared_task<T>... tasks);
+task<std::vector<task<T>/shared_task<T>>> when_all(Iter begin, Iter end);
+task<std::vector<task<T>/shared_task<T>>> when_all(Range tasks);
 ```
 
 Cancellation
