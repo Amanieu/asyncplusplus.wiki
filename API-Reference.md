@@ -195,7 +195,8 @@ when_any(Range tasks);
 // completed. The result will contain a list of all the tasks that
 // were passed in. For the variadic form, the tasks are allowed to
 // have different types.
-task<std::tuple<task<T>/shared_task<T>...>> when_all(task<T>/shared_task<T>... tasks);
+task<std::tuple<task<T>/shared_task<T>...>>
+when_all(task<T>/shared_task<T>... tasks);
 task<std::vector<task<T>/shared_task<T>>> when_all(Iter begin, Iter end);
 task<std::vector<task<T>/shared_task<T>>> when_all(Range tasks);
 ```
