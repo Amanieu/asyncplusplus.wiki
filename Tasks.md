@@ -37,9 +37,14 @@ std::cout << my_task2.get() << std::endl;
 
 ## Continuations
 
-The issue with blocking is that it is hard to reliably predict when a task will complete. It is possible to schedule a function to run immediately after a task finishes by using the `then()` member function.
+The issue with blocking is that it is hard to reliably predict when a task wi
 
-The function passed must take 1 parameter, which is the result of the parent task, unless the parent has `void` type, in which case the continuation function takes no parameters. It is also possible to use a function that takes a reference to the parent task rather than its result as its parameter, which is useful when dealing with exceptions.
+The function passed must take 1 parameter, which is the result of the parent task, unless the parent has `void` type, in which case the continuation function takes no parameters. It is also possible to use a function that takes a reference to the parent task rather than its result as its parameter, which is useful when dealing with exceptions.ll complete. It is possible to schedule a function to run immediately after a task finishes by using the `then()` member function.
+
+The function passed can take one of the following as parameters:
+- The result type of the parent task, if the parent task has a non-void result type.
+- No parameters, in which case any result from the parent task is discarded.
+- A reference to the parent task type, which allows handling exception results from the parent task.
 
 Because `then()` returns a new task object linked to the continuation function, it is possible to chain continuations by calling `then()` on the returned task object.
 
