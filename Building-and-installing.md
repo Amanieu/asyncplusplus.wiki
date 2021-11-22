@@ -11,7 +11,7 @@ Building the library is done using CMake. You can run the CMake GUI to configure
 ```
 mkdir build
 cd build
-ccmake ..
+cmake ..
 make
 ```
 
